@@ -7,7 +7,7 @@ services:
       POSTGRES_USER: ${SPRING_DATASOURCE_USERNAME:-systemraffleawarduser}
       POSTGRES_PASSWORD: ${SPRING_DATASOURCE_PASSWORD:-systemraffleawardpass}
     ports:
-      - "5432:5432"
+      - "5433:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
