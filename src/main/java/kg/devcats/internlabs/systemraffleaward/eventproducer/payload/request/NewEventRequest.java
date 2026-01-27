@@ -14,7 +14,7 @@ public class NewEventRequest {
     private UUID participantId;
 
     @NotBlank(message = "Event type is required")
-    private String eventType; // PURCHASE, LOGIN, etc.
+    private String eventType; // PURCHASE, CURRENCY_EXCHANGE, etc.
 
     @NotNull(message = "Points are required")
     @Min(value = 1, message = "Points must be at least 1")
