@@ -1,8 +1,7 @@
 package kg.devcats.internlabs.systemraffleaward.participant.service;
 
 import jakarta.transaction.Transactional;
-import kg.devcats.internlabs.systemraffleaward.eventprocessor.entity.ProcessedEvent;
-import kg.devcats.internlabs.systemraffleaward.eventprocessor.repository.ProcessedEventRepository;
+import kg.devcats.internlabs.systemraffleaward.participant.api.ParticipantService;
 import kg.devcats.internlabs.systemraffleaward.participant.dto.EventOccurredDto;
 import kg.devcats.internlabs.systemraffleaward.participant.entity.ParticipantDetail;
 import kg.devcats.internlabs.systemraffleaward.participant.entity.PointTransaction;
@@ -13,28 +12,21 @@ import kg.devcats.internlabs.systemraffleaward.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
-import java.time.OffsetDateTime;
 import java.util.Optional;
 import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
-public class ParticipantService {
+public class ParticipantServiceImpl implements ParticipantService {
 
     private final ParticipantDetailsRepository participantRepo;
-    private final ProcessedEventRepository processedEventRepo;
-    private final PointTransactionRepository transactionRepo;
     private final UserRepository userRepo;
+    private final PointTransactionRepository transactionRepo;
 
     @Transactional
-    public void process(EventOccurredDto event) {
-
-        // 1. Idempotency (processed before?)
-        if (processedEventRepo.existsById(event.eventId())) {
-            return; // Event ignored
-        }
-
-        // 2. Member verification
+    @Override
+    public void addScoresToParticipant(EventOccurredDto event) {
+        // 1. check if participant exists in system
         ParticipantDetail participant =
                 participantRepo.findById(event.userId())
                         .orElse(null);
@@ -43,12 +35,13 @@ public class ParticipantService {
             return; // Event ignored
         }
 
-        // 3. Updating the balance
+        // 2. add points to participant
         int newBalance = participant.getBalance() + event.points();
         participant.setBalance(newBalance);
+
         participantRepo.save(participant);
 
-        // 4. We write a transaction and find the user
+        // 4. write a transaction and find the user
         Optional<User> foundUser = userRepo.findById(event.userId());
         User user;
         if (foundUser.isPresent()) {
@@ -66,19 +59,5 @@ public class ParticipantService {
         tx.setReferenceId(event.eventId());
 
         transactionRepo.save(tx);
-
-        // 5. Mark the event as processed
-        processedEventRepo.save(
-                new ProcessedEvent(
-                        event.eventId(),        // uuid;
-                        user,                   // user;
-                        event.type(),           // type;
-                        event.points(),         // points;
-                        "PROCESSED",            // status;
-                        OffsetDateTime.now(),   // processedAt;
-                        null,                   // canceledAt;
-                        OffsetDateTime.now()    // createdAt;
-                )
-        );
     }
 }
