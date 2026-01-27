@@ -5,6 +5,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import kg.devcats.internlabs.systemraffleaward.user.entity.User;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.hibernate.annotations.ColumnDefault;
 import org.hibernate.annotations.OnDelete;
@@ -17,6 +18,7 @@ import java.util.UUID;
 @Setter
 @Entity
 @Table(name = "processed_events")
+@NoArgsConstructor
 public class ProcessedEvent {
     @Id
     @Column(name = "id", nullable = false)
@@ -55,4 +57,21 @@ public class ProcessedEvent {
     private OffsetDateTime createdAt;
 
 
+    public ProcessedEvent(UUID uuid,
+                          User user,
+                          String type,
+                          Integer points,
+                          String status,
+                          OffsetDateTime processedAt,
+                          OffsetDateTime canceledAt,
+                          OffsetDateTime createdAt) {
+        this.id = uuid;
+        this.user = user;
+        this.type = type;
+        this.points = points;
+        this.status = status;
+        this.processedAt = processedAt;
+        this.canceledAt = canceledAt;
+        this.createdAt = createdAt;
+    }
 }
