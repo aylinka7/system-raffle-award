@@ -33,16 +33,6 @@ public class Spin {
     @Column(name = "points_cost", nullable = false)
     private Integer pointsCost;
 
-    @Size(max = 16)
-    @NotNull
-    @Column(name = "status", nullable = false, length = 16)
-    private String status;
-
-    @NotNull
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @OnDelete(action = OnDeleteAction.CASCADE)
-    @JoinColumn(name = "prize_id", nullable = false)
-    private Prize prize;
 
     @Size(max = 64)
     @NotNull
