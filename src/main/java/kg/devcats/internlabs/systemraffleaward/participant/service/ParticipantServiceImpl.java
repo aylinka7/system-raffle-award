@@ -12,6 +12,7 @@ import kg.devcats.internlabs.systemraffleaward.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.time.OffsetDateTime;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -57,6 +58,7 @@ public class ParticipantServiceImpl implements ParticipantService {
         tx.setBalanceAfter(newBalance);
         tx.setReferenceType("EVENT");
         tx.setReferenceId(event.eventId());
+        tx.setCreatedAt(OffsetDateTime.now());
 
         transactionRepo.save(tx);
     }
