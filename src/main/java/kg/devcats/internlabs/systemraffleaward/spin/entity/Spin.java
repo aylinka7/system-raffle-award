@@ -3,7 +3,6 @@ package kg.devcats.internlabs.systemraffleaward.spin.entity;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
-import kg.devcats.internlabs.systemraffleaward.prize.entity.Prize;
 import kg.devcats.internlabs.systemraffleaward.user.entity.User;
 import lombok.Getter;
 import lombok.Setter;
