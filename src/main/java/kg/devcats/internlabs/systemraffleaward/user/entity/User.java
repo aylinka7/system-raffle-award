@@ -22,30 +22,21 @@ public class User {
     @Column(name = "id", nullable = false)
     private UUID id;
 
-    @Size(max = 255)
-    @NotNull
     @Column(name = "email", nullable = false)
     private String email;
 
-    @Size(max = 255)
-    @NotNull
     @Column(name = "name", nullable = false)
     private String name;
 
-    @NotNull
-    @ColumnDefault("true")
     @Column(name = "is_active", nullable = false)
     private Boolean isActive;
 
-    @NotNull
-    @ColumnDefault("now()")
+    @Column(name = "password_hash", nullable = false)
+    private String passwordHash;
+
     @Column(name = "created_at", nullable = false)
     private OffsetDateTime createdAt;
 
-    @NotNull
-    @ColumnDefault("now()")
     @Column(name = "updated_at", nullable = false)
     private OffsetDateTime updatedAt;
-
-
 }

@@ -50,7 +50,8 @@ public class RefreshToken {
   @Column(nullable = true)
   private Instant usedAt;
 
-  protected RefreshToken() {}
+  protected RefreshToken() {
+  }
 
   public RefreshToken(User user, String tokenHash, Instant expiresAt) {
     this.user = user;
@@ -58,5 +59,15 @@ public class RefreshToken {
     this.expiresAt = expiresAt;
   }
 
+  public boolean isExpired() {
+    return Instant.now().isAfter(expiresAt);
+  }
 
+  public void markUsedNow() {
+    this.usedAt = Instant.now();
+  }
+
+  public void revoke() {
+    this.revoked = true;
+  }
 }
