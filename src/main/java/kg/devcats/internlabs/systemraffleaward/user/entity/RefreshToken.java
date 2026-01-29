@@ -57,6 +57,7 @@ public class RefreshToken {
     this.user = user;
     this.tokenHash = tokenHash;
     this.expiresAt = expiresAt;
+    createdAt = Instant.now();
   }
 
   public boolean isExpired() {
