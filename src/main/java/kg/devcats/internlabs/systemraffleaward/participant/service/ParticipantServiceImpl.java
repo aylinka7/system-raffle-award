@@ -1,8 +1,8 @@
 package kg.devcats.internlabs.systemraffleaward.participant.service;
 
 import jakarta.transaction.Transactional;
+import kg.devcats.internlabs.systemraffleaward.common.EventDto;
 import kg.devcats.internlabs.systemraffleaward.participant.api.ParticipantService;
-import kg.devcats.internlabs.systemraffleaward.participant.dto.EventOccurredDto;
 import kg.devcats.internlabs.systemraffleaward.participant.entity.ParticipantDetail;
 import kg.devcats.internlabs.systemraffleaward.participant.entity.PointTransaction;
 import kg.devcats.internlabs.systemraffleaward.participant.repository.ParticipantDetailsRepository;
@@ -26,16 +26,15 @@ public class ParticipantServiceImpl implements ParticipantService {
 
     @Transactional
     @Override
-    public void addScoresToParticipant(EventOccurredDto event) {
+    public boolean addScoresToParticipant(EventDto event) {
+
         // 1. check if participant exists in system
         ParticipantDetail participant =
                 participantRepo.findById(event.userId())
                         .orElse(null);
 
         if (participant == null) {
-            return; // Event ignored
-        }
-
+            return false;}
         // 2. add points to participant
         int newBalance = participant.getBalance() + event.points();
         participant.setBalance(newBalance);
@@ -48,7 +47,7 @@ public class ParticipantServiceImpl implements ParticipantService {
         if (foundUser.isPresent()) {
             user = foundUser.get();
         } else {
-            return;
+            return false;
         }
         PointTransaction tx = new PointTransaction();
         tx.setId(UUID.randomUUID());
@@ -61,5 +60,7 @@ public class ParticipantServiceImpl implements ParticipantService {
         tx.setCreatedAt(OffsetDateTime.now());
 
         transactionRepo.save(tx);
+        return true;
+
     }
 }
