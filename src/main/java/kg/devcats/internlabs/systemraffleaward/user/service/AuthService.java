@@ -10,7 +10,9 @@ import kg.devcats.internlabs.systemraffleaward.user.repository.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.time.OffsetDateTime;
 import java.util.Set;
+import java.util.UUID;
 
 @Service
 public class AuthService {
@@ -30,17 +32,27 @@ public class AuthService {
   }
 
   @Transactional
-  public User register(RegisterRequest req) {
+  public LoginResult register(RegisterRequest req) {
     String email = normalizeEmail(req.email());
     if (userRepository.existsByEmail(email)) {
       throw new UserAlreadyExistsException("Email already registered");
     }
     String hash = encoder.encode(req.password());
-    User u = new User();
-    u.setName(req.name());
-    u.setEmail(req.email());
-    u.setPasswordHash(hash);
-    return userRepository.save(u);
+    User user = new User();
+    user.setName(req.name());
+    user.setEmail(req.email());
+    user.setPasswordHash(hash);
+    user.setIsActive(true);
+    user.setCreatedAt(OffsetDateTime.now());
+    user.setUpdatedAt(OffsetDateTime.now());
+    user = userRepository.save(user);
+    Set<String> scopes = Set.of("profile:read");
+
+    String access = jwtService.issueAccessToken(user, scopes);
+    var refresh = refreshService.issue(user);
+
+    return new LoginResult(access, refresh, jwtService.accessTokenExpiresInSeconds());
+
   }
 
   public record LoginResult(String accessToken, RefreshTokenService.IssuedRefresh refresh, long expiresInSeconds) {
@@ -49,8 +61,8 @@ public class AuthService {
   public LoginResult login(LoginRequest req) {
     String email = normalizeEmail(req.email());
     User user = userRepository.findByEmail(email)
-        .filter(User::getIsActive)
-        .orElseThrow(() -> new UnauthorizedException("Invalid credentials"));
+            .filter(User::getIsActive)
+            .orElseThrow(() -> new UnauthorizedException("Invalid credentials"));
 
     if (!encoder.matches(req.password(), user.getPasswordHash())) {
       throw new UnauthorizedException("Invalid credentials");
@@ -77,13 +89,13 @@ public class AuthService {
   }
 
   public void logout(String rawRefreshToken) {
-    if (rawRefreshToken == null || rawRefreshToken.isBlank()) return;
-    // Самый надёжный вариант: revoke all user sessions по refresh.
+    if (rawRefreshToken == null || rawRefreshToken.isBlank()) {
+      return;
+    }
     try {
-      User user = refreshService.validateAndRotate(rawRefreshToken); // пометит usedAt или поймает invalid
+      User user = refreshService.validateAndRotate(rawRefreshToken);
       refreshService.revokeAllForUser(user.getId());
     } catch (UnauthorizedException ignored) {
-      // уже невалидный — ок
     }
   }
 
