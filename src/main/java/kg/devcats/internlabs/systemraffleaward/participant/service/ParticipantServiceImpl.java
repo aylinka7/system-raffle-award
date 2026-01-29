@@ -1,8 +1,8 @@
 package kg.devcats.internlabs.systemraffleaward.participant.service;
 
 import jakarta.transaction.Transactional;
+import kg.devcats.internlabs.systemraffleaward.common.EventDto;
 import kg.devcats.internlabs.systemraffleaward.participant.api.ParticipantService;
-import kg.devcats.internlabs.systemraffleaward.participant.dto.EventOccurredDto;
 import kg.devcats.internlabs.systemraffleaward.participant.entity.ParticipantDetail;
 import kg.devcats.internlabs.systemraffleaward.participant.entity.PointTransaction;
 import kg.devcats.internlabs.systemraffleaward.participant.repository.ParticipantDetailsRepository;
@@ -26,7 +26,8 @@ public class ParticipantServiceImpl implements ParticipantService {
 
     @Transactional
     @Override
-    public boolean addScoresToParticipant(EventOccurredDto event) {
+    public boolean addScoresToParticipant(EventDto event) {
+
         // 1. check if participant exists in system
         ParticipantDetail participant =
                 participantRepo.findById(event.userId())

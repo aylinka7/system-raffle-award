@@ -34,7 +34,7 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${SPRING_DATASOURCE_DBNAME:-systemraffleaward}
       SPRING_DATASOURCE_USERNAME: ${SPRING_DATASOURCE_USERNAME:-systemraffleawarduser}
       SPRING_DATASOURCE_PASSWORD: ${SPRING_DATASOURCE_PASSWORD:-systemraffleawardpass}
-      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      SPRING_JPA_HIBERNATE_DDL_AUTO: validate
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:29092
       TZ: UTC
   kafka:
