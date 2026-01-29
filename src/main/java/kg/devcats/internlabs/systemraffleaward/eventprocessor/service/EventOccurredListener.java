@@ -1,9 +1,9 @@
 package kg.devcats.internlabs.systemraffleaward.eventprocessor.service;
 
+import kg.devcats.internlabs.systemraffleaward.common.EventDto;
 import kg.devcats.internlabs.systemraffleaward.eventprocessor.entity.ProcessedEvent;
 import kg.devcats.internlabs.systemraffleaward.eventprocessor.repository.ProcessedEventRepository;
 import kg.devcats.internlabs.systemraffleaward.participant.api.ParticipantService;
-import kg.devcats.internlabs.systemraffleaward.participant.dto.EventOccurredDto;
 import kg.devcats.internlabs.systemraffleaward.user.entity.User;
 import kg.devcats.internlabs.systemraffleaward.user.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,10 +26,10 @@ public class EventOccurredListener {
 
 
     @KafkaListener(
-            topics = "event-occurred",
+            topics = "events",
             groupId = "event-processor"
     )
-    public void onMessage(EventOccurredDto dto) {
+    public void onMessage(EventDto dto) {
         UUID eventId = dto.eventId();
         System.out.println("🔥 EVENT RECEIVED: " + dto);
 
@@ -49,7 +49,7 @@ public class EventOccurredListener {
         event.setType(dto.type());
         event.setPoints(dto.points());
         event.setStatus("RECEIVED");
-        event.setCreatedAt(now);
+        event.setCreatedAt(dto.createdAt());
         event.setProcessedAt(now);
 
         processedEventRepository.save(event);
