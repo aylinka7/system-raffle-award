@@ -6,23 +6,23 @@ import kg.devcats.internlabs.systemraffleaward.participant.api.ParticipantServic
 import kg.devcats.internlabs.systemraffleaward.participant.dto.EventOccurredDto;
 import kg.devcats.internlabs.systemraffleaward.user.entity.User;
 import kg.devcats.internlabs.systemraffleaward.user.repository.UserRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Service;
 
 import java.time.OffsetDateTime;
 import java.util.UUID;
 
+@Slf4j
 @Service("eventProcessorEventOccurredListener")
+@RequiredArgsConstructor
 public class EventOccurredListener {
 
-    @Autowired
-    ProcessedEventRepository processedEventRepository;
-    @Autowired
-    UserRepository userRepository;
-
-    @Autowired
-    ParticipantService participantService;
+    private final ProcessedEventRepository processedEventRepository;
+    private final UserRepository userRepository;
+    private final ParticipantService participantService;
 
 
     @KafkaListener(
@@ -31,34 +31,51 @@ public class EventOccurredListener {
     )
     public void onMessage(EventOccurredDto dto) {
         UUID eventId = dto.eventId();
-        System.out.println("🔥 EVENT RECEIVED: " + dto);
+        log.info("EVENT RECEIVED: {}", dto);
 
 
         if (processedEventRepository.existsById(eventId)) {
             return;
         }
 
-        User userRef = userRepository.getReferenceById(dto.userId());
-
-
         OffsetDateTime now = OffsetDateTime.now();
 
         ProcessedEvent event = new ProcessedEvent();
         event.setId(eventId);
-        event.setUser(userRef);
         event.setType(dto.type());
         event.setPoints(dto.points());
         event.setStatus("RECEIVED");
         event.setCreatedAt(now);
         event.setProcessedAt(now);
 
-        processedEventRepository.save(event);
+        try {
+            User userRef = userRepository.getReferenceById(dto.userId());
+            event.setUser(userRef);
+            processedEventRepository.save(event);
+        } catch (DataIntegrityViolationException ex) {
+            log.warn("Dropping event {} due to data integrity violation", dto.eventId());
+            return;
+        }
 
-        System.out.println("➡ calling participantService");
-        participantService.addScoresToParticipant(dto);
-        System.out.println("✔ participantService finished");
 
-        event.setStatus("PROCESSED");
+        boolean applied;
+        try {
+            log.info("calling participant service");
+            applied = participantService.addScoresToParticipant(dto);
+            log.info("participant service finished");
+        } catch (Exception ex) {
+            event.setStatus("FAILED");
+            event.setProcessedAt(OffsetDateTime.now());
+            processedEventRepository.save(event);
+            return;
+        }
+
+        if(applied) {
+            event.setStatus("PROCESSED");
+        } else {
+            event.setStatus("IGNORED");
+        }
+
         event.setProcessedAt(OffsetDateTime.now());
         processedEventRepository.save(event);
 
