@@ -30,7 +30,7 @@ public class SpinCostConfig {
     private Long id;
 
     @Column(name = "cost_points", nullable = false)
-    private Integer costPoints;
+    private int costPoints;
 
     @CreatedDate
     @Column(name = "created_at", nullable = false, updatable = false)
