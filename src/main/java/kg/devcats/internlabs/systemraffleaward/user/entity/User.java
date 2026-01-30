@@ -28,7 +28,6 @@ import java.util.UUID;
 @Table(name = "users")
 @EntityListeners(AuditingEntityListener.class)
 public class User {
-
   @Id
   @GeneratedValue(strategy = GenerationType.UUID)
   private UUID id;
@@ -41,6 +40,9 @@ public class User {
 
   @Column(name = "is_active", nullable = false)
   private Boolean isActive;
+
+  @Column(name = "password_hash", nullable = false)
+  private String passwordHash;
 
   @CreatedDate
   @Column(name = "created_at", nullable = false, updatable = false)
