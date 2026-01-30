@@ -4,14 +4,14 @@ package kg.devcats.internlabs.systemraffleaward.spin.service;
 import jakarta.transaction.Transactional;
 import kg.devcats.internlabs.systemraffleaward.participant.entity.ParticipantDetail;
 import kg.devcats.internlabs.systemraffleaward.participant.repository.ParticipantDetailsRepository;
-import kg.devcats.internlabs.systemraffleaward.spin.dto.SpinDto;
+import kg.devcats.internlabs.systemraffleaward.spin.dto.SpinResponse;
+import kg.devcats.internlabs.systemraffleaward.spin.dto.SpinResponseStatus;
 import kg.devcats.internlabs.systemraffleaward.spin.entity.Spin;
-import kg.devcats.internlabs.systemraffleaward.spin.payload.CreateSpinRequest;
+import kg.devcats.internlabs.systemraffleaward.spin.dto.CreateSpinRequest;
 import kg.devcats.internlabs.systemraffleaward.spin.repository.SpinRepository;
 import kg.devcats.internlabs.systemraffleaward.user.entity.User;
 import kg.devcats.internlabs.systemraffleaward.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
-import lombok.Value;
 import org.springframework.stereotype.Service;
 
 import java.time.OffsetDateTime;
@@ -30,7 +30,7 @@ public class SpinService {
     private static final String DEFAULT_ALGORITHM = "DEFAULT_ALGORITHM";
 
     @Transactional
-    public SpinDto processSpinRequest(CreateSpinRequest request) {
+    public SpinResponse processSpinRequest(CreateSpinRequest request) {
         UUID user_id = request.getUserId();
 
         ParticipantDetail participant = participantDetailsRepository.findById(user_id)
@@ -40,12 +40,12 @@ public class SpinService {
 
 
         if (currentBalance < spinCost) {
-            return new SpinDto(
-                    "NOT ENOUGH BALANCE",
-                    spinCost,
-                    currentBalance,
-                    null
-            );
+            return SpinResponse.builder()
+                    .userId(user_id)
+                    .status(SpinResponseStatus.NOT_ELIGIBLE)
+                    .pointsCost(spinCost)
+                    .failureReason("NOT ENOUGH BALANCE")
+                    .build();
         }
 
 
@@ -61,13 +61,13 @@ public class SpinService {
 
         spinRepository.save(spin);
 
-        return new SpinDto(
-                "ELIGIBLE",
-                spinCost,
-                currentBalance,
-                spin.getId().toString()
-
-        );
+        return SpinResponse.builder()
+                .spinId(spin.getId())
+                .userId(user_id)
+                .status(SpinResponseStatus.SUCCESS)
+                .pointsCost(spinCost)
+                .createdAt(spin.getCreatedAt().toString())
+                .build();
 
 
 
