@@ -32,10 +32,10 @@ public class SpinCostConfigService {
         mockUser.setEmail("admin@admin.admin");
 
         SpinCostConfig config = new SpinCostConfig();
-        config.setCostPoints(request.getCostPoints());
+        config.setCostPoints(request.costPoints());
         config.setCreatedAt(OffsetDateTime.now());
         config.setCreatedBy(mockUser);
-        config.setReason(request.getReason());
+        config.setReason(request.reason());
 
 //        spinCostConfigRepository.save(config);
         return mapToResponse(config);
