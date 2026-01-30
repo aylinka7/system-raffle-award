@@ -9,4 +9,8 @@ public record PrizeCreateRequest (
         @NotBlank @Size(max = 255) String name,
         @NotBlank @Size(max = 1024) String description,
         @NotNull @Min(1) Integer totalLimit
-){}
+){
+  public String getName()          { return name; }
+  public String getDescription()   { return description; }
+  public Integer getTotalLimit()   { return totalLimit; }
+}
