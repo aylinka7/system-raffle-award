@@ -1,4 +1,4 @@
-package kg.devcats.internlabs.systemraffleaward.spin.payload;
+package kg.devcats.internlabs.systemraffleaward.spin.dto;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -14,10 +14,18 @@ import java.util.UUID;
 public class SpinResponse {
     private UUID spinId;
     private UUID userId;
-    private String status;
+    private SpinResponseStatus status;
     private UUID prizeId;
     private String prizeName;
-    private String failureReason;
     private Integer pointsCost;
     private String createdAt;
+    private String failureReason;
+
+    public boolean isSuccessful() {
+        return status == SpinResponseStatus.SUCCESS;
+    }
+
+    public boolean isProcessed() {
+        return status == SpinResponseStatus.SUCCESS || status == SpinResponseStatus.FAILED;
+    }
 }

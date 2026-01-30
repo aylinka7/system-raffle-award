@@ -1,9 +1,10 @@
-package kg.devcats.internlabs.systemraffleaward.spin.payload;
+package kg.devcats.internlabs.systemraffleaward.spin.dto;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import jakarta.validation.constraints.NotNull;
 
 import java.util.UUID;
 
@@ -12,5 +13,7 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 public class CreateSpinRequest {
+
+    @NotNull(message = "User ID is required")
     private UUID userId;
 }
