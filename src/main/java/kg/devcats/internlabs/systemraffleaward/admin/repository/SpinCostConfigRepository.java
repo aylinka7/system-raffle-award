@@ -8,5 +8,5 @@ import java.util.Optional;
 
 @Repository
 public interface SpinCostConfigRepository extends JpaRepository<SpinCostConfig, Long> {
-    Optional<SpinCostConfig> findFirstByOrderByIdDesc();
+    Optional<SpinCostConfig> findFirstByOrderByCreatedAtDesc();
 }

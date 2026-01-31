@@ -1,5 +1,6 @@
 package kg.devcats.internlabs.systemraffleaward.admin.api;
 
+import jakarta.validation.Valid;
 import kg.devcats.internlabs.systemraffleaward.admin.payload.request.SpinCostConfigRequest;
 import kg.devcats.internlabs.systemraffleaward.admin.payload.response.SpinCostConfigResponse;
 import kg.devcats.internlabs.systemraffleaward.admin.service.SpinCostConfigService;
@@ -10,7 +11,7 @@ import org.springframework.web.bind.annotation.*;
 
 
 @RestController
-@RequestMapping("/api/admin/spin-cost-config")
+@RequestMapping("/admin/spin-cost-config")
 @RequiredArgsConstructor
 public class SpinCostConfigController {
     private final SpinCostConfigService spinCostConfigService;
@@ -22,7 +23,7 @@ public class SpinCostConfigController {
     }
 
     @PostMapping
-    public ResponseEntity<SpinCostConfigResponse> create(@RequestBody SpinCostConfigRequest request) {
+    public ResponseEntity<SpinCostConfigResponse> create(@Valid @RequestBody SpinCostConfigRequest request) {
         SpinCostConfigResponse response = spinCostConfigService.createConfig(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
 
