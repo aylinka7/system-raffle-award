@@ -11,12 +11,12 @@ import org.springframework.web.bind.annotation.*;
 
 
 @RestController
-@RequestMapping("/admin/spin-cost-config")
+@RequestMapping("/api/admin/spin-cost-configs")
 @RequiredArgsConstructor
 public class SpinCostConfigController {
     private final SpinCostConfigService spinCostConfigService;
 
-    @GetMapping
+    @GetMapping("/current")
     public ResponseEntity<SpinCostConfigResponse> getCurrentConfig(){
         SpinCostConfigResponse response = spinCostConfigService.getCurrentConfigResponse();
         return ResponseEntity.ok(response);
